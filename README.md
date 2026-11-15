@@ -94,6 +94,7 @@ I direct and decide. Kiro builds, commits and deploys. Claude reviews and writes
 | `block-scope` | Session start | Print the current block, its file allowlist and PASS line | Permanent |
 | `fixture-check` | File save | Check the contract fixtures | Retired Nov 11, 2026, when the contract froze |
 | `pack-check` | File save in `packs/` | Run the pack validator | Retires when the packs freeze |
+| `golden-set` | File save of `api/_lib/prompt.js` | Run the AI golden set against Bedrock. Prints pass or fail per profile, never drill text | Retires when the AI layer passes |
 
 Hooks retire because a check that keeps firing after its job is done turns into noise, and noise gets ignored. A retired hook stays in the repo, switched off, with a note saying why.
 
