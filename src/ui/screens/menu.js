@@ -124,7 +124,15 @@ export const menuScreen = {
     // notice button or the page's own scrolling keeps its arrows, Home and End.
     if (isControl(e.target) && !e.target.closest?.(".menu-list")) return false;
     const list = [...ctx.root.querySelectorAll(".menu-item")];
-    const i = nextIndex(list.length, list.indexOf(ctx.root.ownerDocument.activeElement), e.key);
+    const active = ctx.root.ownerDocument.activeElement;
+    // Enter on the heading (where focus lands when the menu opens) opens the first item, Play, so
+    // a new player's first Enter starts something (Kiro Discord, Dr. Kahlo, playtest, Nov 14-15).
+    // On a menu button, Enter stays the button's own.
+    if (e.key === "Enter" && !list.includes(active)) {
+      list[0]?.click();
+      return true;
+    }
+    const i = nextIndex(list.length, list.indexOf(active), e.key);
     if (i === null) return false;
     list[i].focus();
     return true;

@@ -159,7 +159,11 @@ test("random keys never leave the list", () => {
 
 test("onKey moves focus between the buttons and says it used the key", () => {
   const focused = [];
-  const buttons = Array.from({ length: 3 }, (_, i) => ({ focus: () => focused.push(i) }));
+  const clicked = [];
+  const buttons = Array.from({ length: 3 }, (_, i) => ({
+    focus: () => focused.push(i),
+    click: () => clicked.push(i),
+  }));
   let active = buttons[1];
   const ctx = {
     root: {
@@ -177,7 +181,25 @@ test("onKey moves focus between the buttons and says it used the key", () => {
   active = null; // focus is on the heading, not on a button
   assert.equal(menuScreen.onKey(ctx, { key: "ArrowDown" }), true);
   assert.equal(focused.at(-1), 0);
-  assert.equal(menuScreen.onKey(ctx, { key: "Enter" }), false); // Enter is the button's own
+  active = buttons[0];
+  assert.equal(menuScreen.onKey(ctx, { key: "Enter" }), false); // on a button, Enter is the button's own
+  assert.deepEqual(clicked, []);
+});
+
+test("Enter on the heading, where focus lands when the menu opens, opens the first item", () => {
+  const clicked = [];
+  const buttons = Array.from({ length: 3 }, (_, i) => ({
+    focus() {},
+    click: () => clicked.push(i),
+  }));
+  const ctx = {
+    root: { querySelectorAll: () => buttons, ownerDocument: { activeElement: null } },
+  };
+  assert.equal(menuScreen.onKey(ctx, { key: "Enter" }), true);
+  assert.deepEqual(clicked, [0]);
+  const daily = { tagName: "BUTTON", closest: () => null }; // a control outside the menu keeps Enter
+  assert.equal(menuScreen.onKey(ctx, { key: "Enter", target: daily }), false);
+  assert.deepEqual(clicked, [0]);
 });
 
 test("arrows, Home and End are left alone when focus is on a control outside the menu", () => {
